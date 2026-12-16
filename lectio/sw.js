@@ -1,7 +1,7 @@
 // Lectio offline support: the page itself is fetched fresh when online (so updates arrive)
 // and served from the cache when offline; Bible texts and fonts are kept once downloaded.
-const CACHE = 'lectio-v2';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'data/summaries.json', 'data/kjv.gz.txt'];
+const CACHE = 'lectio-v3';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'data/summaries.json', 'data/plan-oneyear.json', 'data/kjv.gz.txt'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

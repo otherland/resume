@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="A focused speed reader for the whole Bible: nine public-domain translations, adjustable pace and type, reading progress and chapter summaries.">
+<meta name="description" content="A focused speed reader for the whole Bible: nine public-domain translations, the One Year Bible daily readings, adjustable pace and type, reading progress and chapter summaries.">
 <meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1320" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -323,6 +323,30 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 
 .pill.ok { background: var(--gilt-soft); color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
 .pill.behind { background: var(--gilt-soft); color: var(--rubric); box-shadow: inset 0 0 0 1px var(--rubric); }
 .map { display: grid; gap: 14px; }
+.plan-card { display: grid; gap: 10px; padding: 12px; border-radius: var(--r); border: 1px solid var(--line); }
+.plan-day { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; text-align: center; }
+.plan-day b { display: block; font-family: var(--f-display); font-size: 23px; font-weight: 600; line-height: 1.1; }
+.plan-day span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.plan-nav { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+.plan-nav:hover { background: var(--sunk); color: var(--ink); }
+.plan-nav:disabled { opacity: .3; cursor: default; background: none; }
+.plan-parts { display: grid; gap: 2px; }
+.plan-part { display: grid; grid-template-columns: 34px 1fr; align-items: center; border-radius: var(--r); }
+.plan-part:hover { background: var(--sunk); }
+.plan-part .tick { width: 34px; height: 44px; display: grid; place-items: center; }
+.plan-part .tick i { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--faint); display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; color: transparent; }
+.plan-part.done .tick i { background: var(--gilt); color: var(--bg); box-shadow: none; }
+.plan-part .go { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; align-items: center; text-align: left; padding: 7px 10px 7px 2px; min-width: 0; }
+.plan-part .pl { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.plan-part .pr { font-family: var(--f-display); font-size: 18px; font-weight: 600; line-height: 1.2; }
+.plan-part .pt { grid-row: 1 / 3; grid-column: 2; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.plan-part.done .pr { color: var(--muted); }
+.plan-part.cur .pr { color: var(--rubric); }
+.plan-note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.plan-note:empty { display: none; }
+.plan-note button { color: var(--gilt); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; padding: 0; }
+.plan-cells button.part { background: var(--gilt-soft); box-shadow: inset 0 0 0 1px var(--gilt); }
+.plan-cells button.today { outline: 2px solid var(--rubric); outline-offset: 1px; }
 .map h3 { margin: 4px 0 -4px; font-family: var(--f-display); font-style: italic; font-weight: 500; font-size: 17px; color: var(--gilt); }
 .map-book { display: grid; gap: 5px; }
 .map-book .hd { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; }
@@ -544,6 +568,20 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 
 <aside class="sheet" id="passageSheet" aria-label="Choose passage" aria-hidden="true">
   <div class="sheet-head"><h2>Choose a <em>passage</em></h2><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div class="sheet-body" id="passageBody">
+    <section class="sec" id="planSec" hidden>
+      <div class="sec-title"><span>The One Year Bible</span><span id="planCount"></span></div>
+      <div class="plan-card">
+        <div class="plan-day">
+          <button class="plan-nav" id="planPrev" aria-label="Previous day"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+          <div><b id="planDate"></b><span id="planSub"></span></div>
+          <button class="plan-nav" id="planNext" aria-label="Next day"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+        </div>
+        <div class="plan-parts" id="planParts"></div>
+        <button class="big-btn primary" id="planGo"><span id="planGoLbl">Read today’s passages</span><b id="planGoRef"></b></button>
+        <p class="plan-note" id="planNote"></p>
+      </div>
+      <p class="credit" style="margin:0">Daily readings from <i>The One Year Bible</i>® © Tyndale House Publishers, used with permission. Read them in any translation below.</p>
+    </section>
     <section class="sec">
       <div class="sec-title"><span>Start here</span><span id="todayLbl"></span></div>
       <div class="chips" id="quick"></div>
@@ -581,6 +619,10 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 
       <div class="sec-title"><span>Reading goal</span><span id="goalLbl"></span></div>
       <div class="seg" id="goalSeg" role="group" aria-label="Reading goal" style="justify-self:start;flex-wrap:wrap"></div>
       <p class="goal-note" id="goalNote"></p>
+    </section>
+    <section class="sec" id="planJSec" hidden>
+      <div class="sec-title"><span>The One Year Bible</span><span id="planJLbl"></span></div>
+      <div class="cells plan-cells" id="planMap"></div>
     </section>
     <section class="sec">
       <div class="sec-title"><span>By section</span></div>
@@ -773,7 +815,7 @@ const cache = {};
 let B = null;                  // loaded translation
 let pos = Object.assign({ b: 0, c: 0, i: 0 }, store.get('pos', {}));
 let posAt = pos.at || 0, userMoved = false, chapterMarked = false;
-let P = Object.assign({ read: {}, goal: null }, store.get('progress', {}));
+let P = Object.assign({ read: {}, goal: null, oyb: '' }, store.get('progress', {}));
 let SUM = null, previewShown = false; // Bible Summary: { books: { name: [one line per chapter] } }
 const skimming = () => !!(S.skim && SUM);
 // Douay-Rheims numbers most Psalms one lower (Greek/Latin numbering); map back to the Hebrew numbering the summaries use
@@ -938,7 +980,8 @@ function delayFor(a, j, rampN) {
 }
 function msLeft(from) {
   let ms = 0, a = from;
-  while (a < tokens.length) { const j = chunkEnd(a); ms += delayFor(a, j, 99); a = j; }
+  const lim = runLimit(), end = lim != null ? lim : tokens.length;
+  while (a < end) { const j = chunkEnd(a); ms += delayFor(a, j, 99); a = j; }
   return ms;
 }
 const fmtMin = ms => {
@@ -1111,7 +1154,7 @@ function renderAll() {
   const meta = trMeta(S.tr);
   setHdrRef();
   el.hdrTr.textContent = skimming() ? 'SUM' : meta.ab;
-  el.locTr.textContent = skimming() ? 'Bible Summary by Chris Juby' : meta.name;
+  setLocTr();
   $('#searchTr').textContent = meta.ab;
   el.wpmVal.innerHTML = S.wpm + '<small>WPM</small>';
   $$('#chunkSeg button, #chunkSeg2 button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === S.chunk));
@@ -1161,6 +1204,9 @@ function pause() {
 const toggle = () => playing ? pause() : play();
 function step() {
   if (!playing) return;
+  if (run && PLAN && !inRun()) endRun();
+  const lim = runLimit();
+  if (lim != null && i >= lim) return segEnd();
   if (i >= tokens.length) return chapterEnd();
   const j = chunkEnd(i);
   show(i, j);
@@ -1204,6 +1250,7 @@ function goChapter(b, c, keepPlaying, silent) {
   if (!keepPlaying) pause();
   else clearTimeout(timer);
   pos.b = b; pos.c = c; i = 0; userMoved = true;
+  if (run && PLAN && !inRun()) endRun();
   buildChapter();
   syncResume();
   setHdrRef();
@@ -1294,11 +1341,205 @@ function close() {
 }
 const textOpen = () => openSheet && openSheet.id === 'textSheet';
 
+// ---------- the One Year Bible: four readings a day (Old Testament, New Testament, Psalm, Proverbs) ----------
+// PLAN.days[d] lists [book, first chapter, first verse, last chapter, last verse], 1-based, English verse numbers;
+// PLAN.drc[d] gives the same day with the Psalms in Douay-Rheims numbering. P.oyb keeps one base-36 digit per day:
+// a bitmask of the readings finished that day.
+let PLAN = null, run = store.get('planRun', null), planView = null;
+async function loadPlan() {
+  try {
+    const r = await fetch('data/plan-oneyear.json' + location.search);
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d || !Array.isArray(d.days) || d.days.length !== 365) return;
+    PLAN = d;
+    $('#planSec').hidden = false;
+    if (run && PLAN && !inRun()) endRun();
+    if (B) setLocTr();
+    if (openSheet && openSheet.id === 'passageSheet') renderPassage();
+    if (openSheet && openSheet.id === 'journeySheet') renderJourney();
+  } catch (e) {}
+}
+// day of the year in a 365-day calendar; 29 February repeats the 28th
+function planToday(dt) {
+  dt = dt || new Date();
+  const m = dt.getMonth(), d = Math.min(dt.getDate(), m === 1 ? 28 : 31);
+  return Math.round((Date.UTC(2001, m, d) - Date.UTC(2001, 0, 1)) / 864e5);
+}
+const planDate = (d, short) => new Date(2001, 0, 1 + d).toLocaleDateString(undefined, { month: short ? 'short' : 'long', day: 'numeric' });
+const planSegs = d => (S.tr === 'drc' && PLAN.drc && PLAN.drc[d]) || PLAN.days[d];
+// one reading in the loaded translation: book index and 0-based chapters and verses, last verse included
+function segAt(d, k) {
+  if (!PLAN || !B || !PLAN.days[d]) return null;
+  const s = planSegs(d)[k]; if (!s) return null;
+  const bi = B.books.findIndex(b => b[0] === s[0]); if (bi < 0) return null;
+  const chs = B.books[bi][1], c1 = Math.min(s[1], chs.length) - 1, c2 = Math.min(s[3], chs.length) - 1;
+  return { bi, c1, v1: Math.min(s[2] - 1, chs[c1].length - 1), c2, v2: Math.min(s[4] - 1, chs[c2].length - 1) };
+}
+function segLabel(x) {
+  const name = B.books[x.bi][0], one = name === 'Psalms' ? 'Psalm' : name;
+  const whole = x.v1 === 0 && x.v2 >= B.books[x.bi][1][x.c2].length - 1;
+  if (whole) return x.c1 === x.c2 ? one + ' ' + (x.c1 + 1) : name + ' ' + (x.c1 + 1) + '–' + (x.c2 + 1);
+  if (x.c1 === x.c2) return one + ' ' + (x.c1 + 1) + ':' + (x.v1 + 1) + (x.v2 > x.v1 ? '–' + (x.v2 + 1) : '');
+  return one + ' ' + (x.c1 + 1) + ':' + (x.v1 + 1) + '–' + (x.c2 + 1) + ':' + (x.v2 + 1);
+}
+function segWords(x) {
+  let n = 0;
+  for (let c = x.c1; c <= x.c2; c++) {
+    const ch = B.books[x.bi][1][c];
+    for (let v = c === x.c1 ? x.v1 : 0; v <= (c === x.c2 ? x.v2 : ch.length - 1); v++) n += prep(ch[v]).length;
+  }
+  return n;
+}
+// the day's readings grouped as they are printed: a reading that crosses into the next book stays one part
+function planParts(d) {
+  const out = [];
+  planSegs(d).forEach((s, k) => {
+    const g = s[0] === 'Psalms' ? 'Psalm' : s[0] === 'Proverbs' ? 'Proverbs' : groupOf(s[0])[0] === 'NT' ? 'New Testament' : 'Old Testament';
+    const last = out[out.length - 1];
+    if (last && last.label === g) last.ks.push(k); else out.push({ label: g, ks: [k] });
+  });
+  return out;
+}
+const maskOf = d => parseInt(P.oyb.charAt(d) || '0', 36) || 0;
+const fullMask = d => (1 << planSegs(d).length) - 1;
+const dayDone = d => (maskOf(d) & fullMask(d)) === fullMask(d);
+function setMask(d, m) {
+  const arr = P.oyb.padEnd(d + 1, '0').split(''); arr[d] = m.toString(36);
+  P.oyb = arr.join('').replace(/0+$/, '');
+  saveProgress();
+}
+function orMask(a, b) {
+  let out = ''; const n = Math.max(a.length, b.length);
+  for (let k = 0; k < n; k++) out += ((parseInt(a[k] || '0', 36) || 0) | (parseInt(b[k] || '0', 36) || 0)).toString(36);
+  return out.replace(/0+$/, '');
+}
+const daysDone = () => { let n = 0; for (let d = 0; d < 365; d++) if (dayDone(d)) n++; return n; };
+function inRun() {
+  const x = run && segAt(run.d, run.k);
+  return !!x && pos.b === x.bi && pos.c >= x.c1 && pos.c <= x.c2;
+}
+function endRun() { run = null; store.set('planRun', null); if (B) setLocTr(); }
+// the token where the current reading stops, when it stops in this chapter
+function runLimit() {
+  if (!run || skimming() || !inRun()) return null;
+  const x = segAt(run.d, run.k);
+  return pos.c === x.c2 ? vStart[Math.min(x.v2 + 1, vStart.length - 1)] : null;
+}
+function startSeg(d, k, keepPlaying) {
+  const x = segAt(d, k); if (!x) return false;
+  if (S.skim) { S.skim = false; saveS(); }
+  run = { d, k }; store.set('planRun', run);
+  goChapter(x.bi, x.c1, keepPlaying);
+  i = vStart[Math.min(x.v1, vStart.length - 2)] || 0;
+  previewShown = x.v1 > 0; // a chapter's summary only plays before its first verse
+  show(i, chunkEnd(i)); savePos(); syncResume(); setLocTr();
+  return x;
+}
+function firstOpen(d, ks) {
+  ks = ks || planSegs(d).map((_, k) => k);
+  const m = maskOf(d), k = ks.find(k => !(m & 1 << k));
+  return k == null ? ks[0] : k;
+}
+function segEnd() {
+  const { d, k } = run;
+  setMask(d, maskOf(d) | 1 << k);
+  const n = planSegs(d).length, m = maskOf(d);
+  let nk = -1;
+  for (let q = 1; q < n; q++) { const kk = (k + q) % n; if (!(m & 1 << kk)) { nk = kk; break; } }
+  if (nk < 0) {
+    pause(); endRun();
+    const done = daysDone();
+    card(planDate(d) + ' complete', done + ' of 365 days of the One Year Bible');
+    toast(done === 365 ? 'You read through the whole One Year Bible' : (d === planToday() ? 'Today’s readings are done' : planDate(d) + ' is done') + ' · ' + done + ' of 365 days');
+    return;
+  }
+  const x = segAt(d, nk); if (!x) { pause(); endRun(); return; }
+  if (S.autoNext) {
+    startSeg(d, nk, true);
+    card(segLabel(x), 'Next in ' + planDate(d) + '’s reading');
+    timer = setTimeout(() => { if (playing) step(); }, Math.max(1400, 60000 / S.wpm * 6));
+  } else {
+    pause(); startSeg(d, nk, false);
+    card(segLabel(x), 'Press play for the next reading');
+  }
+}
+function setLocTr() {
+  const meta = trMeta(S.tr);
+  el.locTr.textContent = skimming() ? 'Bible Summary by Chris Juby' : meta.name + (run && PLAN ? ' · One Year Bible, ' + planDate(run.d, true) : '');
+}
+function renderPlan() {
+  if (!PLAN || !B) return;
+  const today = planToday();
+  const d = planView != null ? planView : run ? run.d : today;
+  planView = d;
+  const done = daysDone();
+  $('#planCount').textContent = done ? done + ' of 365 days read' : 'Day ' + (today + 1) + ' of 365';
+  $('#planDate').textContent = planDate(d);
+  const parts = planParts(d);
+  let words = 0;
+  const box = $('#planParts'); box.textContent = '';
+  const m = maskOf(d);
+  parts.forEach(pt => {
+    const xs = pt.ks.map(k => segAt(d, k)).filter(Boolean); if (!xs.length) return;
+    const w = xs.reduce((a, x) => a + segWords(x), 0); words += w;
+    const pdone = pt.ks.every(k => m & 1 << k);
+    const row = document.createElement('div');
+    row.className = 'plan-part' + (pdone ? ' done' : '') + (run && run.d === d && pt.ks.includes(run.k) ? ' cur' : '');
+    row.innerHTML = '<button class="tick"><i>✓</i></button><button class="go"><span class="pl"></span><span class="pt"></span><span class="pr"></span></button>';
+    const lbl = xs.map(segLabel).join('; ');
+    row.querySelector('.pl').textContent = pt.label;
+    row.querySelector('.pr').textContent = lbl;
+    row.querySelector('.pt').textContent = fmtMin(estWords(w));
+    const tk = row.querySelector('.tick');
+    tk.setAttribute('aria-label', (pdone ? 'Mark as unread: ' : 'Mark as read: ') + lbl);
+    tk.setAttribute('aria-pressed', pdone);
+    tk.onclick = () => {
+      let mm = maskOf(d); pt.ks.forEach(k => { mm = pdone ? mm & ~(1 << k) : mm | 1 << k; });
+      setMask(d, mm); renderPlan();
+    };
+    row.querySelector('.go').onclick = () => {
+      if (!startSeg(d, firstOpen(d, pt.ks))) return;
+      close(); toast(lbl + ' · ' + fmtMin(estWords(w)) + ' · press play');
+    };
+    box.appendChild(row);
+  });
+  const left = parts.filter(pt => !pt.ks.every(k => m & 1 << k)).length;
+  $('#planSub').textContent = (d === today ? 'Today · ' : 'Day ' + (d + 1) + ' · ') + (left ? 'about ' + fmtMin(estWords(words)) + ' at ' + S.wpm + ' wpm' : 'all read');
+  $('#planPrev').disabled = d === 0; $('#planNext').disabled = d === 364;
+  const resuming = run && run.d === d;
+  $('#planGoLbl').textContent = resuming ? 'Continue' : !left ? 'Read this day again' : d === today ? 'Read today’s passages' : 'Read ' + planDate(d) + '’s passages';
+  const gk = resuming ? run.k : firstOpen(d), gx = segAt(d, gk);
+  $('#planGoRef').textContent = gx ? (resuming ? ref(tokens.length ? tokens[Math.min(i, tokens.length - 1)].v : 0) : segLabel(gx)) : '';
+  $('#planGo').onclick = () => {
+    if (resuming && inRun()) { close(); play(); return; }
+    if (!startSeg(d, left ? gk : 0)) return;
+    close(); play();
+  };
+  // catching up: days missed since the first day read
+  const note = $('#planNote'); note.textContent = '';
+  let first = -1; for (let k = 0; k < 365; k++) if (P.oyb.charAt(k) && P.oyb.charAt(k) !== '0') { first = k; break; }
+  const missed = [];
+  if (first >= 0) for (let k = first; k < today; k++) if (!dayDone(k)) missed.push(k);
+  if (missed.length && !(missed.length === 1 && missed[0] === d)) {
+    note.append(missed.length + (missed.length === 1 ? ' earlier day is' : ' earlier days are') + ' not finished. ');
+    const b = document.createElement('button'); b.textContent = 'Go to ' + planDate(missed[0]);
+    b.onclick = () => { planView = missed[0]; renderPlan(); };
+    note.appendChild(b);
+  } else if (d !== today) {
+    const b = document.createElement('button'); b.textContent = 'Back to today';
+    b.onclick = () => { planView = today; renderPlan(); };
+    note.appendChild(b);
+  } else if (!done) note.textContent = 'An Old Testament, New Testament, Psalm and Proverbs reading each day takes you through the whole Bible in a year.';
+  if (S.tr === 'drc') note.append((note.textContent ? ' ' : '') + 'The Douay-Rheims numbers the Psalms and a few verses differently; readings are matched to its numbering.');
+}
+
 // passage
 let tab = null, bookView = null;
 function groupOf(name) { const g = GROUPS.find(g => g[2].includes(name)); return g ? g : ['DC', 'Deuterocanon']; }
 function renderPassage() {
   if (!B) return;
+  renderPlan();
   // translations
   const tl = $('#trList'); tl.textContent = '';
   TRANSLATIONS.forEach(t => {
@@ -1664,6 +1905,20 @@ function renderJourney() {
       gn.append(' (about ' + (perDay < 10 ? perDay.toFixed(1) : Math.round(perDay)) + ' chapters) at ' + S.wpm + ' wpm. ' + daysLeft + (daysLeft === 1 ? ' day' : ' days') + ' to go.');
     }
   }
+  // One Year Bible
+  $('#planJSec').hidden = !PLAN;
+  if (PLAN) {
+    const today = planToday(), pm = $('#planMap'); pm.textContent = '';
+    $('#planJLbl').textContent = daysDone() + ' of 365 days';
+    for (let d = 0; d < 365; d++) {
+      const cb = document.createElement('button'); cb.dataset.d = d;
+      cb.className = dayDone(d) ? 'done' : maskOf(d) ? 'part' : '';
+      if (d === today) cb.classList.add('today');
+      cb.title = planDate(d) + (dayDone(d) ? ' · read' : maskOf(d) ? ' · started' : '');
+      cb.setAttribute('aria-label', cb.title);
+      pm.appendChild(cb);
+    }
+  }
   // sections
   const names = { OT: 'Old Testament', NT: 'New Testament', DC: 'Deuterocanon' };
   const bars = $('#bars'); bars.textContent = '';
@@ -1746,7 +2001,7 @@ async function cloudWrite(k, retried) {
   if (!cloud) return;
   if (writing[k]) { pendingW[k] = true; return; }
   writing[k] = true;
-  try { await cloud[k].set(k === 'prog' ? { read: P.read, goal: P.goal, v: 1 } : resumeData()); }
+  try { await cloud[k].set(k === 'prog' ? { read: P.read, goal: P.goal, oyb: P.oyb, v: 1 } : resumeData()); }
   catch (e) {
     const code = e && e.code;
     if (code === 'unavailable' && !retried) { writing[k] = false; setTimeout(() => cloudWrite(k, true), 800 + Math.random() * 1200); return; }
@@ -1780,6 +2035,8 @@ async function initCloud(booted) {
       if (m !== String(remote[k] || '')) push = true;
       if (m) P.read[k] = m; else delete P.read[k];
     });
+    const ro = ps.exists ? String(ps.data().oyb || '') : '';
+    P.oyb = orMask(P.oyb, ro); if (P.oyb !== ro) push = true;
     if (ps.exists && ps.data().goal && !P.goal) P.goal = ps.data().goal;
     else if (P.goal && !(ps.exists && ps.data().goal)) push = true;
     store.set('progress', P);
@@ -1802,7 +2059,7 @@ async function initCloud(booted) {
 }
 // ---------- progress codes: copy progress between devices without an account ----------
 function exportCode() {
-  const data = { v: 1, read: P.read, goal: P.goal, places, days: stats.days, total: stats.total, resume: resumeData() };
+  const data = { v: 1, read: P.read, goal: P.goal, oyb: P.oyb, places, days: stats.days, total: stats.total, resume: resumeData() };
   return 'LECTIO1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
 }
 async function importCode(code) {
@@ -1813,6 +2070,7 @@ async function importCode(code) {
   catch (e) { throw new Error('That code is incomplete. Copy it again from the other device.'); }
   Object.entries(d.read || {}).forEach(([k, v]) => { const x = orStr(P.read[k] || '', String(v)); if (x) P.read[k] = x; });
   if (d.goal && !P.goal) P.goal = d.goal;
+  P.oyb = orMask(P.oyb, String(d.oyb || ''));
   Object.entries(d.places || {}).forEach(([k, v]) => { if (v && (!places[k] || (v.at || 0) > (places[k].at || 0))) places[k] = v; });
   Object.entries(d.days || {}).forEach(([k, n]) => { if ((stats.days[k] || 0) < n) stats.days[k] = n; });
   stats.total = Math.max(stats.total, d.total || 0);
@@ -1856,7 +2114,10 @@ $('#nextCh').onclick = () => chapterStep(1);
 $('#slower').onclick = () => setWpm(S.wpm - 20);
 $('#faster').onclick = () => setWpm(S.wpm + 20);
 el.prog.addEventListener('input', () => { const was = playing; if (was) { clearTimeout(timer); } i = +el.prog.value; show(i, chunkEnd(i)); if (was) { clearTimeout(timer); timer = setTimeout(step, 250); } else savePos(); });
-$('#passageBtn').onclick = () => { bookView = null; open('passageSheet'); };
+$('#passageBtn').onclick = () => { bookView = null; planView = null; open('passageSheet'); };
+$('#planPrev').onclick = () => { planView = Math.max(0, planView - 1); renderPlan(); };
+$('#planNext').onclick = () => { planView = Math.min(364, planView + 1); renderPlan(); };
+$('#planMap').addEventListener('click', e => { const c = e.target.closest('button[data-d]'); if (!c) return; planView = +c.dataset.d; bookView = null; open('passageSheet'); $('#passageBody').scrollTop = 0; });
 $('#settingsBtn').onclick = () => open('settingsSheet');
 $('#journeyBtn').onclick = () => open('journeySheet');
 $('#markBtn').onclick = () => { markChapter(!isRead(B.books[pos.b][0], pos.c)); renderText(); };
@@ -1878,7 +2139,7 @@ $('#importBtn').onclick = async () => {
 };
 $('#resetProgBtn').onclick = e => {
   if (Date.now() - resetArmed > 4000) { resetArmed = Date.now(); e.target.textContent = 'Press again to clear every chapter'; setTimeout(() => e.target.textContent = 'Clear reading progress', 4000); return; }
-  P.read = {}; P.goal = null; places = {}; store.set('places', places); saveProgress(); syncResume(); chapterMarked = false; renderJourney(); e.target.textContent = 'Progress cleared';
+  P.read = {}; P.goal = null; P.oyb = ''; places = {}; store.set('places', places); saveProgress(); syncResume(); chapterMarked = false; renderJourney(); e.target.textContent = 'Progress cleared';
 };
 $('#searchBtn').onclick = () => open('searchSheet');
 $('#textBtn').onclick = () => open('textSheet');
@@ -1937,7 +2198,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if
 // ask the browser not to clear saved progress under storage pressure (Safari otherwise may after weeks unused)
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
 if (store.get('seenHint', 0)) el.app.classList.add('seen-hint');
-const booted = useTranslation(S.tr, false).then(() => { updateBadge(); syncMarkBtn(); loadSummaries(); });
+const booted = useTranslation(S.tr, false).then(() => { updateBadge(); syncMarkBtn(); loadSummaries(); loadPlan(); });
 initCloud(booted);
 // on its own website (not inside Claude) the reader installs to the home screen and works offline
 if (STANDALONE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
